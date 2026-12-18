@@ -1,0 +1,122 @@
+{
+  "maxRadiusKm": 8.5,
+  "allowedZones": [
+    {
+      "id": "matareya",
+      "nameAr": "المطرية",
+      "nameEn": "Al Matareya",
+      "deliveryFee": 20,
+      "estimatedMinutes": "30 - 40 دقيقة",
+      "center": {
+        "lat": 30.1215,
+        "lng": 31.3135
+      },
+      "notes": "منطقة الفرع الرئيسية — أسرع توصيل"
+    },
+    {
+      "id": "helmya",
+      "nameAr": "الحلمية",
+      "nameEn": "Helmeyet El Zaitoun",
+      "deliveryFee": 20,
+      "estimatedMinutes": "30 - 40 دقيقة",
+      "center": {
+        "lat": 30.1145,
+        "lng": 31.3142
+      },
+      "notes": "حلمية الزيتون وميدان النعام"
+    },
+    {
+      "id": "ain-shams",
+      "nameAr": "عين شمس",
+      "nameEn": "Ain Shams",
+      "deliveryFee": 22,
+      "estimatedMinutes": "35 - 45 دقيقة",
+      "center": {
+        "lat": 30.1305,
+        "lng": 31.3195
+      },
+      "notes": "عين شمس الشرقية والغربية"
+    },
+    {
+      "id": "gesr-el-suez",
+      "nameAr": "جسر السويس",
+      "nameEn": "Gesr El Suez",
+      "deliveryFee": 25,
+      "estimatedMinutes": "35 - 50 دقيقة",
+      "center": {
+        "lat": 30.1185,
+        "lng": 31.3455
+      },
+      "notes": "امتداد جسر السويس حتى الألف مسكن"
+    },
+    {
+      "id": "heliopolis",
+      "nameAr": "مصر الجديدة",
+      "nameEn": "Heliopolis",
+      "deliveryFee": 30,
+      "estimatedMinutes": "40 - 55 دقيقة",
+      "center": {
+        "lat": 30.0915,
+        "lng": 31.3245
+      },
+      "notes": "تغطية كاملة لمصر الجديدة"
+    },
+    {
+      "id": "nasr-city",
+      "nameAr": "مدينة نصر",
+      "nameEn": "Nasr City (Excluding Zahraa Nasr City)",
+      "deliveryFee": 35,
+      "estimatedMinutes": "45 - 60 دقيقة",
+      "center": {
+        "lat": 30.0561,
+        "lng": 31.3301
+      },
+      "notes": "متاح لجميع أحياء مدينة نصر ما عدا زهراء مدينة نصر",
+      "exclusionNote": "ما عدا زهراء مدينة نصر"
+    },
+    {
+      "id": "marg",
+      "nameAr": "المرج",
+      "nameEn": "El Marg",
+      "deliveryFee": 28,
+      "estimatedMinutes": "40 - 55 دقيقة",
+      "center": {
+        "lat": 30.1518,
+        "lng": 31.3358
+      },
+      "notes": "المرج القديمة والجديدة"
+    },
+    {
+      "id": "shubra-el-kheima-1",
+      "nameAr": "أول شبرا الخيمة",
+      "nameEn": "Shubra El Kheima First",
+      "deliveryFee": 30,
+      "estimatedMinutes": "45 - 60 دقيقة",
+      "center": {
+        "lat": 30.1286,
+        "lng": 31.2422
+      },
+      "notes": "قسم أول شبرا الخيمة"
+    },
+    {
+      "id": "mostorod",
+      "nameAr": "مسطرد",
+      "nameEn": "Mostorod",
+      "deliveryFee": 25,
+      "estimatedMinutes": "35 - 50 دقيقة",
+      "center": {
+        "lat": 30.1365,
+        "lng": 31.2875
+      },
+      "notes": "مسطرد والمناطق المحيطة"
+    }
+  ],
+  "excludedZones": [
+    {
+      "id": "zahraa-nasr-city",
+      "nameAr": "زهراء مدينة نصر",
+      "nameEn": "Zahraa Nasr City",
+      "reason": "نأسف، التوصيل غير متاح حالياً لمنطقة زهراء مدينة نصر لأنها خارج نطاق التغطية."
+    }
+  ]
+}
