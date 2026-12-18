@@ -1,0 +1,22 @@
+{
+  "name": "gehad-pizza-platform",
+  "version": "1.0.0",
+  "description": "منصة وطلبات بيتزا جهاد (Gehad Pizza) - موقع متجاوب بالعربية وواجهة برمجة تطبيقات REST",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "test": "node backend/tests/api.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "gehad-pizza",
+    "cairo",
+    "rtl",
+    "arabic",
+    "restaurant-api"
+  ],
+  "license": "MIT"
+}

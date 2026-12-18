@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بيتزا جهاد (Gehad Pizza) | بيتزا شرقي وفطائر وكريب</title>
+  <meta name="description" content="اطلب أونلاين من بيتزا جهاد - 13 شارع متحف المطرية، ميدان النعام، حلمية الزيتون / عين شمس، القاهرة. مفتوح 24 ساعة. بيتزا شرقي، إيطالي، صاروخ رول، كريب وحواوشي إسكندراني." />
+  <link rel="icon" type="image/jpeg" href="/assets/logo.jpg" />
+  <link rel="alternate icon" type="image/svg+xml" href="/assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- الشريط العلوي للمعلومات السريعة -->
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <span>📍 13 شارع متحف المطرية - ميدان النعام، حلمية الزيتون / عين شمس، القاهرة</span>
+      <span>🕒 مفتوح 24 ساعة طوال الأسبوع</span>
+      <span class="top-phones">📞 <a href="tel:0220678324">0220678324</a> · <a href="tel:01115529177">01115529177</a> · <a href="tel:01282566661">01282566661</a> · <a href="tel:01001931912">01001931912</a></span>
+    </div>
+  </div>
+
+  <!-- الهيدر الرئيسي (بدون زر الإدارة) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#menu-section" class="brand-logo-wrap">
+        <img
+          src="/assets/logo.jpg"
+          onerror="this.onerror=null;this.src='/assets/logo.svg';"
+          alt="شعار بيتزا جهاد"
+          class="brand-logo"
+        />
+        <div class="brand-text">
+          <strong class="brand-name">بيتزا جهاد</strong>
+          <span class="brand-sub">Gehad Pizza · أصل الفطير والبيتزا الشرقي</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" id="open-track-btn" class="btn btn-outline">
+          <span>⏱️</span>
+          <span>متابعة / تعديل طلب</span>
+        </button>
+        <button type="button" id="open-cart-btn" class="btn btn-primary cart-trigger" aria-label="سلة المشتريات">
+          <span>🛒 السلة</span>
+          <span id="cart-count-badge" class="badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- القسم الترحيبي (Hero) -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="hero-pill">🔥 طازج من الفرن مباشرة — مفتوح 24 ساعة</span>
+        <h1>أصل <span class="highlight-red">البيتزا الشرقي</span> و<span class="highlight-gold">الصاروخ رول</span> في قلب القاهرة</h1>
+        <p>
+          عجينة مورقة مخبوزة بحرفية، حشوات غنية من الأجبان واللحوم والدجاج، وكريب وحواوشي إسكندراني على أصوله.
+          <strong>ميزة حصرية:</strong> يمكنك تعديل طلبك بالكامل خلال 5 دقائق، أو تعديل الإضافات خلال 10 دقائق بعد التأكيد!
+        </p>
+        <div class="hero-cta-row">
+          <a href="#menu-section" class="btn btn-red btn-lg">تصفح المنيو واطلب الآن</a>
+          <button type="button" id="hero-zones-btn" class="btn btn-dark-outline btn-lg">نطاق التوصيل المتاح</button>
+        </div>
+        <div class="hero-features">
+          <div class="feature-chip">✅ 9 مناطق توصيل سريعة</div>
+          <div class="feature-chip">🕒 خدمة 24 ساعة</div>
+          <div class="feature-chip">⏱️ تعديل الطلب خلال 5 دقائق</div>
+          <div class="feature-chip">🧀 تعديل الإضافات خلال 10 دقائق</div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-card-showcase">
+          <div id="hero-svg-stage" class="hero-svg-stage"></div>
+          <div class="hero-price-tag">
+            <span id="hero-price-label">أسعار تبدأ من</span>
+            <strong id="hero-price-value">25 ج.م</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم العروض المعلنة من الإدارة -->
+  <section id="offers-banner-section" class="offers-section hidden">
+    <div class="container">
+      <div class="offers-header">
+        <h2>🔥 عروض بيتزا جهاد الحالية</h2>
+      </div>
+      <div id="offers-grid" class="offers-grid"></div>
+    </div>
+  </section>
+
+  <!-- شريط البحث والفلاتر وقائمة الطعام -->
+  <main id="menu-section" class="menu-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>منيو بيتزا جهاد</h2>
+          <p>اختر القسم المفضل لديك أو خصص الحجم والإضافات حسب ذوقك</p>
+        </div>
+        <div class="search-box">
+          <input type="search" id="menu-search" placeholder="ابحث عن بيتزا، رول، كريب، حواوشي..." aria-label="ابحث في المنيو" />
+        </div>
+      </div>
+
+      <nav id="category-tabs" class="category-tabs" aria-label="أقسام المنيو"></nav>
+      <div id="menu-grid" class="menu-grid" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <!-- قسم نطاق التوصيل ومعلومات الفرع -->
+  <section id="delivery-info-section" class="info-section">
+    <div class="container info-grid">
+      <div class="info-card">
+        <h3>🚚 مناطق التوصيل المعتمدة</h3>
+        <p class="muted">نغطي المناطق المحيطة بفرع المطرية وعين شمس لضمان وصول الطلب ساخناً:</p>
+        <div id="allowed-zones-pills" class="zones-pills"></div>
+        <div id="excluded-zones-warning" class="excluded-warning">
+          <strong>⚠️ تنبيه هام:</strong> التوصيل غير متاح حالياً لمنطقة <strong>زهراء مدينة نصر</strong> أو أي مناطق خارج النطاق المحدد.
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>📍 الفرع وساعات العمل</h3>
+        <ul class="branch-details-list">
+          <li><strong>العنوان:</strong> 13 شارع متحف المطرية - ميدان النعام، حلمية الزيتون / عين شمس، القاهرة</li>
+          <li><strong>مواعيد العمل:</strong> مفتوح 24 ساعة طوال الأسبوع</li>
+          <li><strong>أرقام التواصل:</strong>
+            <div class="phone-links">
+              <a href="tel:0220678324">0220678324</a>
+              <a href="tel:01115529177">01115529177</a>
+              <a href="tel:01282566661">01282566661</a>
+              <a href="tel:01001931912">01001931912</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- الفوتر -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img
+          src="/assets/logo.jpg"
+          onerror="this.onerror=null;this.src='/assets/logo.svg';"
+          alt="شعار بيتزا جهاد"
+          class="footer-logo"
+        />
+        <div>
+          <strong>بيتزا جهاد (Gehad Pizza)</strong>
+          <p>13 شارع متحف المطرية - ميدان النعام، حلمية الزيتون / عين شمس، القاهرة</p>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <p>ساعات العمل: مفتوح 24 ساعة طوال الأسبوع</p>
+        <p>جميع الحقوق محفوظة © بيتزا جهاد</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- درج السلة الجانبي -->
+  <div id="cart-backdrop" class="backdrop hidden"></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-label="سلة المشتريات" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>🛒 سلة طلباتك</h3>
+      <button type="button" id="close-cart-btn" class="icon-btn" aria-label="إغلاق السلة">✕</button>
+    </div>
+
+    <div id="editing-mode-banner" class="editing-banner hidden">
+      <span>✏️ أنت الآن في وضع <strong>تعديل الطلب بالكامل</strong> رقم <strong id="editing-order-id-label"></strong></span>
+      <button type="button" id="cancel-full-edit-btn" class="btn-link">إلغاء التعديل</button>
+    </div>
+
+    <div id="cart-items-container" class="drawer-body"></div>
+
+    <div class="drawer-footer">
+      <div class="summary-row">
+        <span>إجمالي الأصناف:</span>
+        <strong id="cart-subtotal">0 ج.م</strong>
+      </div>
+      <button type="button" id="proceed-checkout-btn" class="btn btn-red btn-block btn-lg" disabled>
+        إتمام الطلب والتوصيل
+      </button>
+    </div>
+  </aside>
+
+  <!-- نافذة تخصيص الصنف -->
+  <div id="item-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-item-title">تخصيص الصنف</h3>
+        <button type="button" class="icon-btn modal-close" data-close="item-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-item-preview">
+          <div id="modal-item-svg" class="modal-svg-box"></div>
+          <div>
+            <p id="modal-item-desc" class="muted"></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="group-label">اختر الحجم:</label>
+          <div id="modal-sizes-list" class="size-options"></div>
+        </div>
+
+        <div id="modal-toppings-section" class="form-group">
+          <label class="group-label">الإضافات (Toppings):</label>
+          <div id="modal-toppings-list" class="toppings-grid"></div>
+        </div>
+
+        <div class="form-row-inline">
+          <div class="form-group">
+            <label for="modal-qty" class="group-label">الكمية:</label>
+            <div class="qty-stepper">
+              <button type="button" id="modal-qty-minus" class="qty-btn">−</button>
+              <input type="number" id="modal-qty" value="1" min="1" max="50" readonly />
+              <button type="button" id="modal-qty-plus" class="qty-btn">+</button>
+            </div>
+          </div>
+          <div class="form-group flex-1">
+            <label for="modal-item-notes" class="group-label">ملاحظات خاصة (اختياري):</label>
+            <input type="text" id="modal-item-notes" placeholder="مثال: بدون فلفل أو تقطيع 8 قطع" maxlength="200" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-add-to-cart-btn" class="btn btn-primary btn-block btn-lg">
+          إضافة للسلة — <span id="modal-total-price">0 ج.م</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إتمام الطلب وتحديد منطقة التوصيل -->
+  <div id="checkout-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="checkout-title">تأكيد بيانات التوصيل والطلب</h3>
+        <button type="button" class="icon-btn modal-close" data-close="checkout-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="checkout-form" class="modal-body" novalidate>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="group-label">طريقة الاستلام:</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+            <label style="flex:1;min-width:160px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:2px solid #FDB813;border-radius:10px;background:#FFF9EC;cursor:pointer;font-weight:700;">
+              <input type="radio" name="fulfillment-type" value="delivery" checked />
+              🛵 توصيل للمنزل
+            </label>
+            <label style="flex:1;min-width:160px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:2px solid #E89B3C;border-radius:10px;background:#FFFFFF;cursor:pointer;font-weight:700;">
+              <input type="radio" name="fulfillment-type" value="pickup" />
+              🏪 استلام من المطعم
+            </label>
+          </div>
+        </div>
+        <div class="checkout-grid">
+          <div>
+            <div class="form-group">
+              <label for="cust-name">الاسم بالكامل <span class="req">*</span></label>
+              <input type="text" id="cust-name" required placeholder="مثال: أحمد محمود" />
+            </div>
+            <div class="form-group">
+              <label for="cust-phone">رقم الموبايل (11 رقم) <span class="req">*</span></label>
+              <input type="tel" id="cust-phone" required placeholder="01012345678" dir="ltr" />
+            </div>
+            <div id="delivery-fields-wrap">
+              <div class="form-group">
+                <label for="delivery-area">منطقة التوصيل <span class="req">*</span></label>
+                <select id="delivery-area" required>
+                  <option value="">-- اختر المنطقة --</option>
+                </select>
+              </div>
+              <div id="delivery-zone-alert" class="alert hidden" role="alert"></div>
+
+              <div class="form-group">
+                <label for="cust-address">العنوان بالتفصيل <span class="req">*</span></label>
+                <textarea id="cust-address" rows="2" required placeholder="اسم الشارع، رقم العمارة، الدور والشقة، علامة مميزة"></textarea>
+              </div>
+            </div>
+            <div id="pickup-info-box" class="alert alert-success hidden" style="margin-bottom:12px;">
+              <strong>🏪 استلام من فرع بيتزا جهاد (بدون رسوم توصيل)</strong><br />
+              13 شارع متحف المطرية - ميدان النعام، حلمية الزيتون / عين شمس<br />
+              الوقت المتوقع للتجهيز: 15 - 25 دقيقة (مفتوح 24 ساعة)
+            </div>
+            <div class="form-group">
+              <label for="order-notes">ملاحظات عامة على الطلب (اختياري)</label>
+              <input type="text" id="order-notes" placeholder="مثال: رن الجرس فقط / الدفع فكة" />
+            </div>
+          </div>
+
+          <div>
+            <div id="delivery-map-wrap">
+            <label class="group-label">تحديد الموقع على خريطة التغطية (اختياري):</label>
+            <p class="map-hint">اضغط على الخريطة لتثبيت دبوس موقعك والتحقق من المسافة عن فرع المطرية (الحد الأقصى 8.5 كم).</p>
+            <div class="map-wrapper">
+              <svg id="cairo-delivery-map" viewBox="0 0 360 280" class="delivery-map-svg" role="img" aria-label="خريطة نطاق توصيل بيتزا جهاد">
+                <rect width="360" height="280" rx="12" fill="#FFF4D9" stroke="#E89B3C" stroke-width="2" />
+                <circle cx="180" cy="140" r="105" fill="rgba(253,184,19,0.18)" stroke="#E89B3C" stroke-width="2" stroke-dasharray="6 4" />
+                <ellipse cx="295" cy="230" rx="46" ry="26" fill="rgba(225,37,27,0.18)" stroke="#E1251B" stroke-width="2" stroke-dasharray="4 3" />
+                <text x="295" y="227" text-anchor="middle" font-size="9.5" font-weight="700" fill="#E1251B">زهراء مدينة نصر</text>
+                <text x="295" y="240" text-anchor="middle" font-size="8.5" font-weight="700" fill="#E1251B">(خارج التغطية)</text>
+                <path d="M25 10 Q40 140 20 270" fill="none" stroke="#81D4FA" stroke-width="8" opacity="0.65" />
+                <g transform="translate(180,140)">
+                  <circle r="10" fill="#E1251B" stroke="#111111" stroke-width="2.5" />
+                  <text y="-14" text-anchor="middle" font-size="10" font-weight="900" fill="#111111">🍕 فرع بيتزا جهاد</text>
+                </g>
+                <g id="map-zone-dots"></g>
+                <g id="customer-map-pin" class="hidden">
+                  <circle r="8" fill="#111111" stroke="#FDB813" stroke-width="3" />
+                </g>
+              </svg>
+              <div id="map-pin-status" class="map-pin-status">لم يتم تحديد دبوس على الخريطة بعد (اختياري)</div>
+            </div>
+
+            </div>
+
+            <div class="checkout-totals-box">
+              <div class="summary-row"><span>إجمالي الأصناف:</span><strong id="co-subtotal">0 ج.م</strong></div>
+              <div class="summary-row"><span>رسوم التوصيل:</span><strong id="co-delivery-fee">0 ج.م</strong></div>
+              <div class="summary-row total-line"><span>الإجمالي النهائي (عند الاستلام):</span><strong id="co-total">0 ج.م</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="checkout-submit-error" class="alert alert-error hidden" role="alert"></div>
+
+        <div class="modal-footer-split">
+          <button type="button" class="btn btn-dark-outline" data-close="checkout-modal">رجوع</button>
+          <button type="submit" id="confirm-order-btn" class="btn btn-red btn-lg">تأكيد وإرسال الطلب</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة متابعة الطلب -->
+  <div id="order-tracker-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tracker-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="tracker-title">تفاصيل الطلب</h3>
+        <button type="button" class="icon-btn modal-close" data-close="order-tracker-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="order-lookup-bar" class="lookup-bar">
+          <input type="text" id="lookup-order-id" placeholder="أدخل كود الطلب (مثال: 09122026-0001)" dir="ltr" />
+          <button type="button" id="lookup-order-btn" class="btn btn-primary">بحث عن الطلب</button>
+        </div>
+        <div id="lookup-error" class="alert alert-error hidden"></div>
+
+        <div id="tracked-order-view" class="hidden">
+          <div class="order-status-banner">
+            <div>
+              <span class="order-id-chip" id="tr-order-id"></span>
+              <h4 id="tr-order-status"></h4>
+              <p class="muted" id="tr-order-delivery"></p>
+            </div>
+            <div class="order-total-pill">
+              <span>الإجمالي</span>
+              <strong id="tr-order-total"></strong>
+            </div>
+          </div>
+
+          <div class="timers-grid">
+            <div class="timer-card" id="full-edit-timer-card">
+              <div class="timer-head">
+                <span>⏱️ مهلة تعديل الطلب بالكامل</span>
+                <strong id="full-edit-countdown" class="countdown-val">05:00</strong>
+              </div>
+              <p class="muted">إضافة أو حذف أصناف، تغيير الكميات، أو تعديل الملاحظات (خلال 5 دقائق).</p>
+              <button type="button" id="btn-trigger-full-edit" class="btn btn-primary btn-block">تعديل الطلب بالكامل الآن</button>
+            </div>
+
+            <div class="timer-card" id="toppings-edit-timer-card">
+              <div class="timer-head">
+                <span>🧀 مهلة تعديل الإضافات فقط</span>
+                <strong id="toppings-edit-countdown" class="countdown-val">10:00</strong>
+              </div>
+              <p class="muted">تعديل إضافات الجبن واللحوم والصوصات على الأصناف (خلال 10 دقائق).</p>
+              <button type="button" id="btn-trigger-toppings-edit" class="btn btn-red btn-block">تعديل إضافات الأصناف</button>
+            </div>
+          </div>
+
+          <div id="toppings-editor-panel" class="toppings-editor-panel hidden">
+            <h4>تعديل إضافات الأصناف الحالية</h4>
+            <div id="toppings-editor-lines"></div>
+            <div class="editor-actions">
+              <button type="button" id="save-toppings-edit-btn" class="btn btn-red">حفظ تعديل الإضافات</button>
+              <button type="button" id="cancel-toppings-edit-btn" class="btn btn-dark-outline">إلغاء</button>
+            </div>
+          </div>
+
+          <div class="tracked-items-box">
+            <h4>تفاصيل الأصناف</h4>
+            <div id="tr-order-items"></div>
+            <p id="tr-order-notes" class="muted"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- لوحة تحكم الإدارة المخفية (تُفتح عبر /admin أو #admin) -->
+  <div id="admin-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="admin-title">🔐 لوحة إدارة بيتزا جهاد</h3>
+        <button type="button" class="icon-btn modal-close" data-close="admin-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="admin-login-form" class="admin-login-box">
+          <p class="muted">أدخل كلمة مرور الإدارة للتحكم في الأسعار، الصور، الأصناف، رسوم التوصيل، والعروض.</p>
+          <div class="form-row-inline">
+            <div class="form-group flex-1">
+              <label for="admin-password-input">كلمة مرور الإدارة</label>
+              <input type="password" id="admin-password-input" placeholder="كلمة المرور (الافتراضية: gehad_admin_2026)" required />
+            </div>
+            <button type="submit" class="btn btn-red">دخول الإدارة</button>
+          </div>
+          <div id="admin-login-error" class="alert alert-error hidden"></div>
+        </form>
+
+        <div id="admin-dashboard" class="hidden">
+          <div class="admin-tabs">
+            <button type="button" class="btn btn-primary admin-tab-btn active" data-admin-tab="edit-items">الأسعار والصور</button>
+            <button type="button" class="btn btn-outline admin-tab-btn" data-admin-tab="add-item">+ صنف جديد</button>
+            <button type="button" class="btn btn-outline admin-tab-btn" data-admin-tab="add-category">+ قسم جديد</button>
+            <button type="button" class="btn btn-outline admin-tab-btn" data-admin-tab="delivery-fees">🚚 مناطق ورسوم التوصيل</button>
+            <button type="button" class="btn btn-outline admin-tab-btn" data-admin-tab="offers">🔥 إعلان عروض</button>
+            <button type="button" class="btn btn-outline admin-tab-btn" data-admin-tab="hero-card">🎴 بطاقة الهيرو</button>
+          </div>
+
+          <div id="admin-tab-edit-items" class="admin-tab-panel">
+            <div id="admin-items-list" class="admin-items-list"></div>
+          </div>
+
+          <form id="admin-add-item-form" class="admin-tab-panel hidden">
+            <div class="checkout-grid">
+              <div>
+                <div class="form-group">
+                  <label for="new-item-cat">القسم <span class="req">*</span></label>
+                  <select id="new-item-cat" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="new-item-name">اسم الصنف <span class="req">*</span></label>
+                  <input type="text" id="new-item-name" required placeholder="مثال: بيتزا تونة جهاد" />
+                </div>
+                <div class="form-group">
+                  <label for="new-item-desc">الوصف</label>
+                  <input type="text" id="new-item-desc" placeholder="وصف المكونات" />
+                </div>
+                <div class="form-group">
+                  <label for="new-item-topping-type">نوع الإضافات</label>
+                  <select id="new-item-topping-type">
+                    <option value="savory">حادق (أجبان / لحوم / صوصات)</option>
+                    <option value="sweet">حلو (نوتيلا / لوتس / قشطة)</option>
+                    <option value="none">بدون إضافات</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="group-label">الأسعار حسب الحجم (ج.م):</label>
+                <div class="form-row-inline">
+                  <div class="form-group flex-1">
+                    <label for="new-item-price-s">صغير (S)</label>
+                    <input type="number" id="new-item-price-s" min="1" placeholder="100" />
+                  </div>
+                  <div class="form-group flex-1">
+                    <label for="new-item-price-m">وسط (M)</label>
+                    <input type="number" id="new-item-price-m" min="1" placeholder="130" required />
+                  </div>
+                  <div class="form-group flex-1">
+                    <label for="new-item-price-l">كبير (L)</label>
+                    <input type="number" id="new-item-price-l" min="1" placeholder="160" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="new-item-image-file">رفع صورة للصنف (اختياري)</label>
+                  <input type="file" id="new-item-image-file" accept="image/*" />
+                </div>
+                <div class="form-group">
+                  <label for="new-item-image-url">أو رابط صورة مباشر (اختياري)</label>
+                  <input type="text" id="new-item-image-url" placeholder="https://..." dir="ltr" />
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;">
+                <input type="checkbox" id="new-item-popular" />
+                إظهار شارة "الأكثر طلباً" على هذا الصنف
+              </label>
+            </div>
+            <button type="submit" class="btn btn-red btn-lg">إضافة الصنف إلى المنيو</button>
+          </form>
+
+          <form id="admin-add-category-form" class="admin-tab-panel hidden">
+            <div class="form-group">
+              <label for="new-cat-name">اسم القسم الجديد <span class="req">*</span></label>
+              <input type="text" id="new-cat-name" required placeholder="مثال: مكرونات وطواجن" />
+            </div>
+            <div class="form-group">
+              <label for="new-cat-desc">وصف القسم</label>
+              <input type="text" id="new-cat-desc" placeholder="وصف مختصر للقسم" />
+            </div>
+            <button type="submit" class="btn btn-red btn-lg">إضافة القسم</button>
+          </form>
+
+          <!-- تبويب إدارة مناطق ورسوم التوصيل -->
+          <div id="admin-tab-delivery-fees" class="admin-tab-panel hidden">
+            <div class="admin-item-row" style="margin-bottom:0.85rem;">
+              <strong>📏 أقصى نطاق توصيل من الفرع (بالكيلومتر)</strong>
+              <div class="form-row-inline">
+                <div class="form-group" style="width:140px;margin:0;">
+                  <input type="number" id="admin-max-radius" min="1" max="50" step="0.5" value="8.5" />
+                </div>
+                <button type="button" id="admin-save-radius-btn" class="btn btn-primary">حفظ النطاق (كم)</button>
+              </div>
+            </div>
+
+            <form id="admin-add-zone-form" class="admin-item-row" style="margin-bottom:0.85rem;">
+              <strong>➕ إضافة منطقة تغطية جديدة</strong>
+              <div class="form-row-inline">
+                <div class="form-group flex-1">
+                  <label for="new-zone-name">اسم المنطقة <span class="req">*</span></label>
+                  <input type="text" id="new-zone-name" required placeholder="مثال: حدائق القبة" />
+                </div>
+                <div class="form-group" style="width:110px;">
+                  <label for="new-zone-fee">الرسوم (ج.م)</label>
+                  <input type="number" id="new-zone-fee" min="0" max="500" required value="25" />
+                </div>
+                <div class="form-group" style="width:150px;">
+                  <label for="new-zone-eta">مدة التوصيل</label>
+                  <input type="text" id="new-zone-eta" value="35 - 50 دقيقة" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-red">إضافة المنطقة للتغطية</button>
+            </form>
+
+            <h4 style="margin:0.5rem 0;">المناطق المتاحة للتوصيل:</h4>
+            <div id="admin-zones-list" class="admin-items-list" style="margin-bottom:1rem;"></div>
+
+            <form id="admin-add-excl-form" class="admin-item-row" style="margin-bottom:0.85rem;">
+              <strong>⛔ إضافة منطقة مستبعدة / محظورة</strong>
+              <div class="form-row-inline">
+                <div class="form-group flex-1">
+                  <label for="new-excl-name">اسم المنطقة المحظورة <span class="req">*</span></label>
+                  <input type="text" id="new-excl-name" required placeholder="مثال: التجمع الخامس" />
+                </div>
+                <button type="submit" class="btn btn-dark-outline">إضافة للحظر</button>
+              </div>
+            </form>
+            <h4 style="margin:0.5rem 0;">المناطق المستبعدة حالياً:</h4>
+            <div id="admin-excl-list" class="admin-items-list"></div>
+          </div>
+
+          <!-- تبويب إعلان العروض -->
+          <div id="admin-tab-offers" class="admin-tab-panel hidden">
+            <form id="admin-add-offer-form" class="admin-item-row" style="margin-bottom:1rem;">
+              <strong>📢 إعلان عرض جديد للعملاء</strong>
+              <div class="form-row-inline">
+                <div class="form-group flex-1">
+                  <label for="new-offer-title">عنوان العرض <span class="req">*</span></label>
+                  <input type="text" id="new-offer-title" required placeholder="مثال: عرض الويك إند — خصم 20% على الصاروخ رول" />
+                </div>
+                <div class="form-group" style="width:160px;">
+                  <label for="new-offer-badge">شارة العرض</label>
+                  <input type="text" id="new-offer-badge" placeholder="خصم 20%" value="عرض خاص" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="new-offer-desc">تفاصيل العرض</label>
+                <input type="text" id="new-offer-desc" placeholder="مثال: اطلب أي 2 صاروخ رول كبير واحصل على بطاطس شيدر مجاناً" />
+              </div>
+              <button type="submit" class="btn btn-red">نشر العرض الآن</button>
+            </form>
+            <div id="admin-offers-list" class="admin-items-list"></div>
+          </div>
+          <!-- تبويب تخصيص بطاقة الهيرو -->
+          <form id="admin-tab-hero-card" class="admin-tab-panel hidden">
+            <div class="checkout-grid">
+              <div>
+                <div class="form-group">
+                  <label for="admin-hero-price-label">نص شارة السعر</label>
+                  <input type="text" id="admin-hero-price-label" value="أسعار تبدأ من" />
+                </div>
+                <div class="form-group">
+                  <label for="admin-hero-price-value">قيمة السعر</label>
+                  <input type="text" id="admin-hero-price-value" value="25 ج.م" />
+                </div>
+                <div class="form-group">
+                  <label for="admin-hero-svg-key">أو اختر رسمة متجهة جاهزة (SVG)</label>
+                  <select id="admin-hero-svg-key">
+                    <option value="pizza-cheese-mix">بيتزا مشكل جبن شرقي</option>
+                    <option value="italian-fourseason">بيتزا فورسيزون إيطالي</option>
+                    <option value="roll-meat">صاروخ رول مشكل لحم</option>
+                    <option value="crepe-zinger">كريب زنجر حار</option>
+                    <option value="hawawshi-meat">حواوشي إسكندراني</option>
+                    <option value="sweet-nutella">فطيرة نوتيلا</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <div class="form-group">
+                  <label for="admin-hero-image-file">رفع صورة مخصصة لبطاقة الهيرو (اختياري)</label>
+                  <input type="file" id="admin-hero-image-file" accept="image/*" />
+                </div>
+                <div class="form-group">
+                  <label for="admin-hero-image-url">أو رابط صورة مباشر (اتركه فارغاً لاستخدام الـ SVG)</label>
+                  <input type="text" id="admin-hero-image-url" placeholder="/uploads/... أو https://..." dir="ltr" />
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-red btn-lg">حفظ تعديلات بطاقة الهيرو</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/js/svg-illustrations.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
