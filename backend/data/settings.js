@@ -11,6 +11,11 @@ const DEFAULT_SETTINGS = {
     priceLabel: 'أسعار تبدأ من',
     priceValue: '25 ج.م',
   },
+  menuDiscount: {
+    enabled: false,
+    percent: 0,
+    label: '',
+  },
 };
 
 function ensureSettingsStorage() {
@@ -30,6 +35,10 @@ function getSettings() {
       heroCard: {
         ...DEFAULT_SETTINGS.heroCard,
         ...(parsed.heroCard || {}),
+      },
+      menuDiscount: {
+        ...DEFAULT_SETTINGS.menuDiscount,
+        ...(parsed.menuDiscount || {}),
       },
     };
   } catch {
@@ -60,7 +69,25 @@ function updateHeroCard({ svgKey, imageUrl, priceLabel, priceValue }) {
   return next.heroCard;
 }
 
+function updateMenuDiscount({ enabled, percent, label }) {
+  const current = getSettings();
+  const pctNum = Number(percent);
+  const clamped = Number.isFinite(pctNum) ? Math.max(0, Math.min(90, Math.round(pctNum))) : 0;
+  const isEnabled = Boolean(enabled) && clamped > 0;
+  const nextDiscount = {
+    enabled: isEnabled,
+    percent: isEnabled ? clamped : 0,
+    label: label !== undefined ? String(label).trim().slice(0, 80) : (current.menuDiscount.label || ''),
+  };
+
+  const next = { ...current, menuDiscount: nextDiscount };
+  ensureSettingsStorage();
+  fs.writeFileSync(SETTINGS_FILE, JSON.stringify(next, null, 2), 'utf8');
+  return next.menuDiscount;
+}
+
 module.exports = {
   getSettings,
   updateHeroCard,
+  updateMenuDiscount,
 };
