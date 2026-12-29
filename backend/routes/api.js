@@ -252,6 +252,12 @@ async function handleApiRequest(req, res, pathname) {
       return sendJson(res, 200, { success: true, heroCard });
     }
 
+    // Site-wide menu discount
+    if (req.method === 'PATCH' && pathname === '/api/admin/menu-discount') {
+      const menuDiscount = settingsData.updateMenuDiscount(body);
+      return sendJson(res, 200, { success: true, menuDiscount });
+    }
+
     // Offers management
     if (req.method === 'GET' && pathname === '/api/admin/offers') {
       return sendJson(res, 200, { success: true, offers: offersData.getAllOffers() });
