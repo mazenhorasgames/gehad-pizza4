@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const config = require('../config');
 const { findMenuItem, findTopping } = require('../data/menu');
 const { validateDeliveryLocation } = require('../data/deliveryZones');
+const settingsData = require('../data/settings');
 
 const STORAGE_DIR = path.resolve(__dirname, '..', 'storage');
 const ORDERS_FILE = path.join(STORAGE_DIR, 'orders.json');
@@ -283,7 +284,10 @@ function createOrder(payload) {
   const orderId = generateOrderId(ordersState);
   const nowIso = new Date().toISOString();
   const subtotal = itemsResult.subtotal;
-  const total = subtotal + deliveryFee;
+  const menuDiscount = settingsData.getSettings().menuDiscount || { enabled: false, percent: 0, label: '' };
+  const discountPercent = menuDiscount.enabled && menuDiscount.percent > 0 ? menuDiscount.percent : 0;
+  const discountAmount = discountPercent > 0 ? Math.round((subtotal * discountPercent) / 100) : 0;
+  const total = Math.max(0, subtotal - discountAmount) + deliveryFee;
 
   const order = {
     id: orderId,
@@ -305,6 +309,9 @@ function createOrder(payload) {
     paymentMethodAr: isPickup ? 'الدفع عند الاستلام من المطعم' : 'الدفع عند الاستلام',
     pricing: {
       subtotal,
+      discountPercent,
+      discountAmount,
+      discountLabel: discountPercent > 0 ? (menuDiscount.label || '') : '',
       deliveryFee,
       total,
       currency: 'EGP',
@@ -365,7 +372,10 @@ function editFullOrder(orderId, payload, nowMs = Date.now()) {
     }
     order.items = itemsResult.items;
     order.pricing.subtotal = itemsResult.subtotal;
-    order.pricing.total = itemsResult.subtotal + order.pricing.deliveryFee;
+    const dp1 = order.pricing.discountPercent || 0;
+    const da1 = dp1 > 0 ? Math.round((itemsResult.subtotal * dp1) / 100) : 0;
+    order.pricing.discountAmount = da1;
+    order.pricing.total = Math.max(0, itemsResult.subtotal - da1) + order.pricing.deliveryFee;
   }
 
   if (payload.notes !== undefined) {
@@ -466,7 +476,10 @@ function editOrderToppings(orderId, payload, nowMs = Date.now()) {
 
   const newSubtotal = order.items.reduce((sum, item) => sum + item.lineTotal, 0);
   order.pricing.subtotal = newSubtotal;
-  order.pricing.total = newSubtotal + order.pricing.deliveryFee;
+  const dp2 = order.pricing.discountPercent || 0;
+  const da2 = dp2 > 0 ? Math.round((newSubtotal * dp2) / 100) : 0;
+  order.pricing.discountAmount = da2;
+  order.pricing.total = Math.max(0, newSubtotal - da2) + order.pricing.deliveryFee;
   order.updatedAt = new Date(nowMs).toISOString();
   order.editHistory.push({
     type: 'toppings_edit',
