@@ -9,6 +9,7 @@
     excludedZones: [],
     offers: [],
     heroCard: { svgKey: 'pizza-cheese-mix', imageUrl: null, priceLabel: 'أسعار تبدأ من', priceValue: '25 ج.م' },
+    menuDiscount: { enabled: false, percent: 0, label: '' },
     branchLocation: { lat: 30.1205, lng: 31.3145, maxRadiusKm: 8.5 },
     activeCategory: 'all',
     searchQuery: '',
@@ -67,7 +68,35 @@
     return window.GehadSVG.getIllustration(item.svgKey);
   }
 
-  async function loadMenuAndRender() {
+  function isMenuDiscountActive() {
+    return Boolean(state.menuDiscount && state.menuDiscount.enabled && Number(state.menuDiscount.percent) > 0);
+  }
+
+  function applyMenuDiscount(price) {
+    if (!isMenuDiscountActive()) return price;
+    return Math.round(price * (1 - Number(state.menuDiscount.percent) / 100));
+  }
+
+  function syncDiscountAdminInputs() {
+    const d = state.menuDiscount || { enabled: false, percent: 0, label: '' };
+    if ($('admin-discount-enabled')) $('admin-discount-enabled').checked = Boolean(d.enabled && d.percent > 0);
+    if ($('admin-discount-percent')) $('admin-discount-percent').value = d.percent || 0;
+    if ($('admin-discount-label')) $('admin-discount-label').value = d.label || '';
+    const st = $('admin-discount-status');
+    if (st) {
+      if (d.enabled && d.percent > 0) {
+        st.textContent = `✅ الخصم مفعّل حالياً: ${d.percent}% على المنيو كله`;
+        st.className = 'alert alert-success';
+        st.classList.remove('hidden');
+      } else {
+        st.textContent = 'الخصم غير مفعّل حالياً.';
+        st.className = 'alert';
+        st.classList.remove('hidden');
+      }
+    }
+  }
+
+    async function loadMenuAndRender() {
     const menuData = await apiFetch('/api/menu');
     state.categories = menuData.categories || [];
     state.toppings = menuData.toppings || [];
@@ -98,6 +127,11 @@
     if (data.heroCard) {
       state.heroCard = data.heroCard;
       renderHeroCard();
+    }
+    if (data.menuDiscount) {
+      state.menuDiscount = data.menuDiscount;
+      syncDiscountAdminInputs();
+      renderMenuGrid();
     }
   }
 
@@ -232,9 +266,16 @@
     }
 
     const renderCard = (item) => {
-      const minPrice = Math.min(...item.sizes.map((s) => s.price));
+      const discOn = isMenuDiscountActive();
+      const rawMin = Math.min(...item.sizes.map((s) => s.price));
+      const minPrice = applyMenuDiscount(rawMin);
       const sizesHtml = item.sizes
-        .map((s) => `<span class="size-pill">${s.code}: ${s.price} ج.م</span>`)
+        .map((s) => {
+          const dp = applyMenuDiscount(s.price);
+          return discOn
+            ? `<span class="size-pill">${s.code}: <del class="price-old">${s.price}</del> <strong>${dp} ج.م</strong></span>`
+            : `<span class="size-pill">${s.code}: ${s.price} ج.م</span>`;
+        })
         .join('');
       const visualHtml = item.imageUrl
         ? `<div class="card-svg-wrap">
@@ -251,7 +292,7 @@
             <div class="sizes-preview">${sizesHtml}</div>
           </div>
           <div class="card-footer">
-            <span class="price-start">يبدأ من ${minPrice} ج.م</span>
+            <span class="price-start">يبدأ من ${discOn ? `<del class="price-old">${rawMin}</del> ` : ''}${minPrice} ج.م</span>
             <button type="button" class="btn btn-primary btn-open-item" data-item-id="${item.id}">
               + اختر وخصص
             </button>
@@ -273,9 +314,12 @@
       `;
     };
 
+    const discBannerHtml = isMenuDiscountActive()
+      ? `<div class="menu-discount-banner">🏷️ ${state.menuDiscount.label ? `${state.menuDiscount.label} — ` : ''}خصم ${state.menuDiscount.percent}% على المنيو كله!</div>`
+      : '';
     if (state.activeCategory !== 'all') {
       const activeCat = state.categories.find((c) => c.id === state.activeCategory);
-      grid.innerHTML = renderSectionBanner(activeCat) + filtered.map(renderCard).join('');
+      grid.innerHTML = discBannerHtml + renderSectionBanner(activeCat) + filtered.map(renderCard).join('');
     } else {
       const htmlParts = [];
       state.categories.forEach((cat) => {
@@ -284,7 +328,7 @@
         htmlParts.push(renderSectionBanner(cat));
         htmlParts.push(catItems.map(renderCard).join(''));
       });
-      grid.innerHTML = htmlParts.join('');
+      grid.innerHTML = discBannerHtml + htmlParts.join('');
     }
   }
 
@@ -439,9 +483,14 @@
 
   function renderCart() {
     const totalCount = state.cart.reduce((sum, c) => sum + c.quantity, 0);
-    const subtotal = state.cart.reduce((sum, c) => sum + c.unitPrice * c.quantity, 0);
+    const discOn = isMenuDiscountActive();
+    const rawSubtotal = state.cart.reduce((sum, c) => sum + c.unitPrice * c.quantity, 0);
+    const discAmt = discOn ? Math.round((rawSubtotal * Number(state.menuDiscount.percent)) / 100) : 0;
+    const subtotal = Math.max(0, rawSubtotal - discAmt);
     $('cart-count-badge').textContent = totalCount;
-    $('cart-subtotal').textContent = `${subtotal} ج.م`;
+    $('cart-subtotal').innerHTML = discOn
+      ? `<del class="price-old">${rawSubtotal}</del> <strong>${subtotal} ج.م</strong> <span style="color:#e1251b;font-size:0.85em;">(خصم ${state.menuDiscount.percent}%)</span>`
+      : `${subtotal} ج.م`;
 
     const checkoutBtn = $('proceed-checkout-btn');
     checkoutBtn.disabled = state.cart.length === 0;
@@ -481,7 +530,7 @@
               <input type="number" value="${c.quantity}" readonly />
               <button type="button" class="qty-btn btn-cart-qty" data-idx="${idx}" data-delta="1">+</button>
             </div>
-            <strong>${c.unitPrice * c.quantity} ج.م</strong>
+            <strong>${discOn ? `<del class="price-old">${c.unitPrice * c.quantity}</del> ${Math.round(c.unitPrice * c.quantity * (1 - Number(state.menuDiscount.percent) / 100))} ج.م <span style="color:#e1251b;font-size:0.82em;">(-${state.menuDiscount.percent}%)</span>` : `${c.unitPrice * c.quantity} ج.م`}</strong>
           </div>
         </div>
       `
@@ -699,21 +748,44 @@
     $('tr-order-id').textContent = order.id;
     $('tr-order-status').textContent = order.statusAr;
     $('tr-order-delivery').textContent = `التوصيل إلى: ${order.delivery.area} (${order.delivery.estimatedMinutes}) — ${order.customer.address}`;
-    $('tr-order-total').textContent = `${order.pricing.total} ج.م`;
+    const discPct = Number(order.pricing.discountPercent || 0);
+    const discAmt = Number(order.pricing.discountAmount || 0);
+    const discLabel = order.pricing.discountLabel || '';
+    const hasDisc = discPct > 0 || discAmt > 0;
+
+    if (hasDisc) {
+      $('tr-order-total').innerHTML = `
+        <div style="text-align:left;line-height:1.6;">
+          <div style="font-size:0.88rem;color:#555;">قبل الخصم: <del>${order.pricing.subtotal} ج.م</del></div>
+          <div style="font-size:0.9rem;color:#e1251b;font-weight:700;">🏷️ خصم ${discPct > 0 ? `${discPct}%` : ''}${discLabel ? ` (${discLabel})` : ''}: -${discAmt} ج.م</div>
+          <div style="font-size:0.88rem;color:#555;">التوصيل: ${order.pricing.deliveryFee} ج.م</div>
+          <div style="font-size:1.1rem;font-weight:800;color:#111;">الإجمالي: ${order.pricing.total} ج.م</div>
+        </div>
+      `;
+    } else {
+      $('tr-order-total').textContent = `${order.pricing.total} ج.م`;
+    }
     $('tr-order-notes').textContent = order.notes ? `ملاحظات: ${order.notes}` : '';
 
     $('tr-order-items').innerHTML = order.items
-      .map(
-        (line) => `
+      .map((line) => {
+        const lineDiscPct = Number(line.discountPercent || discPct || 0);
+        const lineHasDisc = lineDiscPct > 0;
+        const discountedLine = lineHasDisc ? Math.round(line.lineTotal * (1 - lineDiscPct / 100)) : line.lineTotal;
+        return `
         <div class="summary-row" style="padding:0.35rem 0;border-bottom:1px dashed var(--border);">
           <div>
             <strong>${line.quantity}× ${line.nameAr}</strong> (${line.sizeLabelAr})
+            ${lineHasDisc ? `<div style="color:#e1251b;font-size:0.82rem;font-weight:700;">🏷️ خصم ${lineDiscPct}% على المنتج</div>` : ''}
             ${line.toppings?.length ? `<div class="muted">+ ${line.toppings.map((t) => t.nameAr).join('، ')}</div>` : ''}
           </div>
-          <strong>${line.lineTotal} ج.م</strong>
+          <div style="text-align:left;">
+            ${lineHasDisc ? `<del class="price-old">${line.lineTotal} ج.م</del><br/>` : ''}
+            <strong>${discountedLine} ج.م</strong>
+          </div>
         </div>
-      `
-      )
+      `;
+      })
       .join('');
 
     startLiveTimers();
@@ -1208,6 +1280,7 @@
         $('admin-tab-delivery-fees').classList.toggle('hidden', target !== 'delivery-fees');
         $('admin-tab-offers').classList.toggle('hidden', target !== 'offers');
         $('admin-tab-hero-card').classList.toggle('hidden', target !== 'hero-card');
+        if ($('admin-tab-menu-discount')) $('admin-tab-menu-discount').classList.toggle('hidden', target !== 'menu-discount');
       });
     });
 
@@ -1458,6 +1531,52 @@
     });
 
     // Admin Hero Card
+
+    // Site-wide menu discount admin form
+    if ($('admin-tab-menu-discount')) {
+      $('admin-tab-menu-discount').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const enabled = $('admin-discount-enabled').checked;
+        const percent = Number($('admin-discount-percent').value) || 0;
+        const label = $('admin-discount-label').value.trim();
+        if (enabled && (percent <= 0 || percent > 90)) {
+          showToast('يرجى إدخال نسبة خصم بين 1% و 90%.');
+          return;
+        }
+        try {
+          const res = await apiFetch('/api/admin/menu-discount', {
+            method: 'PATCH',
+            headers: { 'x-admin-password': state.adminPassword },
+            body: JSON.stringify({ enabled, percent, label }),
+          });
+          state.menuDiscount = res.menuDiscount;
+          syncDiscountAdminInputs();
+          renderMenuGrid();
+          showToast(res.menuDiscount.enabled ? `تم تطبيق خصم ${res.menuDiscount.percent}% على المنيو كله!` : 'تم إلغاء الخصم.');
+        } catch (err) {
+          showToast(err.message || 'تعذر حفظ الخصم.');
+        }
+      });
+    }
+
+    if ($('admin-disable-discount-btn')) {
+      $('admin-disable-discount-btn').addEventListener('click', async () => {
+        try {
+          const res = await apiFetch('/api/admin/menu-discount', {
+            method: 'PATCH',
+            headers: { 'x-admin-password': state.adminPassword },
+            body: JSON.stringify({ enabled: false, percent: 0, label: '' }),
+          });
+          state.menuDiscount = res.menuDiscount;
+          syncDiscountAdminInputs();
+          renderMenuGrid();
+          showToast('تم إلغاء الخصم على المنيو كله.');
+        } catch (err) {
+          showToast(err.message || 'تعذر إلغاء الخصم.');
+        }
+      });
+    }
+
     $('admin-tab-hero-card').addEventListener('submit', async (e) => {
       e.preventDefault();
       let imageUrl = $('admin-hero-image-url').value.trim() || null;
