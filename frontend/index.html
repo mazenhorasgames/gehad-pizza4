@@ -434,6 +434,7 @@
             <button type="button" class="btn btn-outline admin-tab-btn" data-admin-tab="offers">🔥 إعلان عروض</button>
             <button type="button" class="btn btn-outline admin-tab-btn" data-admin-tab="hero-card">🎴 بطاقة الهيرو</button>
             <button type="button" class="btn btn-outline admin-tab-btn" data-admin-tab="menu-discount">🏷️ خصم المنيو كله</button>
+            <button type="button" class="btn btn-outline admin-tab-btn" data-admin-tab="toppings">🧀 الإضافات والصوصات</button>
           </div>
 
           <div id="admin-tab-edit-items" class="admin-tab-panel">
@@ -650,6 +651,25 @@
               <button type="button" id="admin-disable-discount-btn" class="btn btn-outline">إلغاء الخصم</button>
             </div>
           </form>
+          <!-- تبويب إدارة الإضافات والصوصات -->
+          <div id="admin-tab-toppings" class="admin-tab-panel hidden">
+            <form id="admin-add-topping-form" class="admin-item-row" style="margin-bottom:1rem;">
+              <div class="admin-item-header">
+                <strong>+ إضافة صوص أو إضافة جديدة</strong>
+              </div>
+              <div class="admin-img-row" style="flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <input type="text" id="new-topping-name" class="flex-1" placeholder="اسم الإضافة (مثال: صوص شيدر)" required />
+                <input type="number" id="new-topping-price" min="0" step="1" placeholder="السعر (ج.م)" style="width:120px;" required />
+                <select id="new-topping-type" style="width:120px;">
+                  <option value="savory">حادق</option>
+                  <option value="sweet">حلو</option>
+                </select>
+                <button type="submit" class="btn btn-primary">+ إضافة</button>
+              </div>
+            </form>
+            <div id="admin-toppings-list" class="admin-items-list"></div>
+          </div>
+
 
         </div>
       </div>
