@@ -193,6 +193,34 @@ async function handleApiRequest(req, res, pathname) {
       }
     }
 
+    // Toppings / add-ons management
+    if (req.method === 'POST' && pathname === '/api/admin/toppings') {
+      const result = menuData.addTopping(body);
+      if (result.error) {
+        return sendJson(res, result.error.status, { success: false, error: result.error });
+      }
+      return sendJson(res, 201, { success: true, topping: result.topping });
+    }
+
+    const toppingMatch = pathname.match(/^\/api\/admin\/toppings\/([A-Za-z0-9-]+)$/);
+    if (toppingMatch) {
+      const toppingId = toppingMatch[1];
+      if (req.method === 'PATCH') {
+        const result = menuData.updateTopping(toppingId, body);
+        if (result.error) {
+          return sendJson(res, result.error.status, { success: false, error: result.error });
+        }
+        return sendJson(res, 200, { success: true, topping: result.topping });
+      }
+      if (req.method === 'DELETE') {
+        const result = menuData.deleteTopping(toppingId);
+        if (result.error) {
+          return sendJson(res, result.error.status, { success: false, error: result.error });
+        }
+        return sendJson(res, 200, { success: true, deleted: true });
+      }
+    }
+
     // Delivery zones & coverage management
     if (req.method === 'PATCH' && pathname === '/api/admin/delivery-settings') {
       const result = deliveryZonesData.updateMaxRadius(body.maxRadiusKm);
