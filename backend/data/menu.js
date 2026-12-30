@@ -672,6 +672,76 @@ function deleteMenuItem(itemId) {
   return { deleted: true };
 }
 
+
+function addTopping(payload) {
+  const nameAr = String((payload && payload.nameAr) || '').trim();
+  const price = Number(payload && payload.price);
+  const type = payload && payload.type === 'sweet' ? 'sweet' : 'savory';
+  if (!nameAr) {
+    return { error: { status: 400, code: 'INVALID_TOPPING', message: 'اسم الإضافة مطلوب.' } };
+  }
+  if (!Number.isFinite(price) || price < 0) {
+    return { error: { status: 400, code: 'INVALID_PRICE', message: 'السعر يجب أن يكون رقماً صحيحاً.' } };
+  }
+  const db = readMenuDb();
+  if (!Array.isArray(db.toppings)) db.toppings = [];
+  const id = `top-${Date.now()}`;
+  const categoryIds = Array.isArray(payload && payload.categoryIds)
+    ? payload.categoryIds.map((c) => String(c).trim()).filter(Boolean)
+    : [];
+  const itemIds = Array.isArray(payload && payload.itemIds)
+    ? payload.itemIds.map((i) => String(i).trim()).filter(Boolean)
+    : [];
+  const newTopping = { id, nameAr, price, type, categoryIds, itemIds };
+  db.toppings.push(newTopping);
+  writeMenuDb(db);
+  return { topping: newTopping };
+}
+
+function updateTopping(toppingId, payload) {
+  const db = readMenuDb();
+  if (!Array.isArray(db.toppings)) db.toppings = [];
+  const idx = db.toppings.findIndex((t) => t.id === toppingId);
+  if (idx === -1) {
+    return { error: { status: 404, code: 'TOPPING_NOT_FOUND', message: 'الإضافة غير موجودة.' } };
+  }
+  const top = db.toppings[idx];
+  if (payload.nameAr !== undefined && String(payload.nameAr).trim()) {
+    top.nameAr = String(payload.nameAr).trim();
+  }
+  if (payload.price !== undefined) {
+    const p = Number(payload.price);
+    if (!Number.isFinite(p) || p < 0) {
+      return { error: { status: 400, code: 'INVALID_PRICE', message: 'السعر يجب أن يكون رقماً صحيحاً.' } };
+    }
+    top.price = p;
+  }
+  if (payload.type === 'savory' || payload.type === 'sweet') {
+    top.type = payload.type;
+  }
+  if (Array.isArray(payload.categoryIds)) {
+    top.categoryIds = payload.categoryIds.map((c) => String(c).trim()).filter(Boolean);
+  }
+  if (Array.isArray(payload.itemIds)) {
+    top.itemIds = payload.itemIds.map((i) => String(i).trim()).filter(Boolean);
+  }
+  db.toppings[idx] = top;
+  writeMenuDb(db);
+  return { topping: top };
+}
+
+function deleteTopping(toppingId) {
+  const db = readMenuDb();
+  if (!Array.isArray(db.toppings)) db.toppings = [];
+  const next = db.toppings.filter((t) => t.id !== toppingId);
+  if (next.length === db.toppings.length) {
+    return { error: { status: 404, code: 'TOPPING_NOT_FOUND', message: 'الإضافة غير موجودة.' } };
+  }
+  db.toppings = next;
+  writeMenuDb(db);
+  return { deleted: true };
+}
+
 module.exports = {
   getMenuPayload,
   findMenuItem,
@@ -680,4 +750,7 @@ module.exports = {
   addMenuItem,
   updateMenuItem,
   deleteMenuItem,
+  addTopping,
+  updateTopping,
+  deleteTopping,
 };
