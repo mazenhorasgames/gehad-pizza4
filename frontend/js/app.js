@@ -106,6 +106,7 @@
     populateAdminCategorySelect();
     if (state.adminPassword) {
       renderAdminItemsList();
+      renderAdminToppingsList();
     }
   }
 
@@ -186,6 +187,7 @@
       $('admin-modal').classList.remove('hidden');
       if (state.adminPassword) {
         renderAdminItemsList();
+      renderAdminToppingsList();
         renderAdminZonesList();
         loadAdminOffers();
       }
@@ -397,17 +399,28 @@
       .join('');
   }
 
+  function getAvailableToppingsForItem(item) {
+    return (state.toppings || []).filter((t) => {
+      const catIds = Array.isArray(t.categoryIds) ? t.categoryIds : [];
+      const itIds = Array.isArray(t.itemIds) ? t.itemIds : [];
+      if (catIds.length > 0 || itIds.length > 0) {
+        return catIds.includes(item.categoryId) || itIds.includes(item.id);
+      }
+      return item.toppingType !== 'none' && t.type === item.toppingType;
+    });
+  }
+
   function renderModalToppings() {
     const item = state.selectedModalItem;
     const section = $('modal-toppings-section');
-    if (item.toppingType === 'none') {
+    const availableToppings = getAvailableToppingsForItem(item);
+    if (availableToppings.length === 0) {
       section.classList.add('hidden');
       $('modal-toppings-list').innerHTML = '';
       return;
     }
 
     section.classList.remove('hidden');
-    const availableToppings = state.toppings.filter((t) => t.type === item.toppingType);
     $('modal-toppings-list').innerHTML = availableToppings
       .map(
         (t) => `
@@ -967,6 +980,81 @@
       .join('');
   }
 
+
+  function renderAdminToppingsList() {
+    const container = $('admin-toppings-list');
+    if (!container) return;
+    if (!state.toppings || state.toppings.length === 0) {
+      container.innerHTML = '<div class="info-card">لا توجد إضافات حالياً.</div>';
+      return;
+    }
+    const itemOptionsHtml = (state.items || [])
+      .map((it) => `<option value="${it.id}">${it.nameAr}</option>`)
+      .join('');
+
+    container.innerHTML = state.toppings
+      .map((t) => {
+        const catIds = Array.isArray(t.categoryIds) ? t.categoryIds : [];
+        const itIds = Array.isArray(t.itemIds) ? t.itemIds : [];
+        const scopeBadge = (catIds.length > 0 || itIds.length > 0)
+          ? `أقسام: ${catIds.length} | أصناف: ${itIds.length}`
+          : `الكل (${t.type === 'sweet' ? 'حلو' : 'حادق'})`;
+
+        const catChecksHtml = (state.categories || [])
+          .map(
+            (c) => `
+            <label style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:3px 8px;font-size:0.84rem;cursor:pointer;">
+              <input type="checkbox" class="admin-top-cat-chk" value="${c.id}" ${catIds.includes(c.id) ? 'checked' : ''} />
+              <span>${c.nameAr}</span>
+            </label>
+          `
+          )
+          .join('');
+
+        const itemChipsHtml = itIds
+          .map((iid) => {
+            const found = (state.items || []).find((x) => x.id === iid);
+            const label = found ? found.nameAr : iid;
+            return `<span class="admin-top-item-chip" data-item-id="${iid}" style="display:inline-flex;align-items:center;gap:5px;background:#fff3cd;border:1px solid #fdb813;border-radius:12px;padding:2px 8px;font-size:0.82rem;">${label} <button type="button" class="btn-remove-top-item" style="border:none;background:none;color:#e1251b;cursor:pointer;font-weight:bold;padding:0 2px;">×</button></span>`;
+          })
+          .join('');
+
+        return `
+        <div class="admin-item-row" data-topping-id="${t.id}">
+          <div class="admin-img-row" style="flex-wrap:wrap;gap:8px;align-items:center;">
+            <input type="text" class="admin-top-name flex-1" value="${t.nameAr}" />
+            <input type="number" class="admin-top-price" min="0" step="1" value="${t.price}" style="width:90px;" />
+            <select class="admin-top-type" style="width:90px;">
+              <option value="savory" ${t.type === 'savory' ? 'selected' : ''}>حادق</option>
+              <option value="sweet" ${t.type === 'sweet' ? 'selected' : ''}>حلو</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-save-topping" data-topping-id="${t.id}">حفظ</button>
+            <button type="button" class="btn btn-outline btn-delete-topping" data-topping-id="${t.id}" style="color:#e1251b;border-color:#e1251b;">حذف</button>
+          </div>
+          <details style="margin-top:8px;background:#fff9ec;border:1px solid #eee;border-radius:10px;padding:8px 10px;">
+            <summary style="cursor:pointer;font-weight:700;font-size:0.88rem;color:#333;">
+              🎯 تخصيص الأقسام والأصناف — <span style="color:#b91c14;">${scopeBadge}</span>
+            </summary>
+            <div style="margin-top:8px;">
+              <div style="font-size:0.82rem;color:#555;margin-bottom:4px;">اختر أقسام كاملة (اترك الكل فارغ لتظهر لكل الأصناف حسب النوع):</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${catChecksHtml}</div>
+              <div style="font-size:0.82rem;color:#555;margin-bottom:4px;">أو أضف أصناف محددة:</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center;">
+                <select class="admin-top-item-select" style="flex:1;min-width:180px;">
+                  <option value="">-- اختر صنف لإضافته --</option>
+                  ${itemOptionsHtml}
+                </select>
+                <button type="button" class="btn btn-outline btn-add-top-item">+ إضافة صنف</button>
+              </div>
+              <div class="admin-top-items-chips" style="display:flex;flex-wrap:wrap;gap:6px;">${itemChipsHtml}</div>
+            </div>
+          </details>
+        </div>
+      `;
+      })
+      .join('');
+  }
+
   function renderAdminItemsList() {
     const container = $('admin-items-list');
     container.innerHTML = state.items
@@ -1255,6 +1343,7 @@
         $('admin-login-form').classList.add('hidden');
         $('admin-dashboard').classList.remove('hidden');
         renderAdminItemsList();
+      renderAdminToppingsList();
         renderAdminZonesList();
         await loadAdminOffers();
         showToast('مرحباً بك في لوحة الإدارة');
@@ -1281,6 +1370,7 @@
         $('admin-tab-offers').classList.toggle('hidden', target !== 'offers');
         $('admin-tab-hero-card').classList.toggle('hidden', target !== 'hero-card');
         if ($('admin-tab-menu-discount')) $('admin-tab-menu-discount').classList.toggle('hidden', target !== 'menu-discount');
+        if ($('admin-tab-toppings')) $('admin-tab-toppings').classList.toggle('hidden', target !== 'toppings');
       });
     });
 
@@ -1531,6 +1621,94 @@
     });
 
     // Admin Hero Card
+
+
+    // Toppings / add-ons CRUD handlers
+    if ($('admin-add-topping-form')) {
+      $('admin-add-topping-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameAr = $('new-topping-name').value.trim();
+        const price = Number($('new-topping-price').value);
+        const type = $('new-topping-type').value;
+        try {
+          await apiFetch('/api/admin/toppings', {
+            method: 'POST',
+            headers: { 'x-admin-password': state.adminPassword },
+            body: JSON.stringify({ nameAr, price, type }),
+          });
+          $('admin-add-topping-form').reset();
+          await loadMenuAndRender();
+          showToast('تم إضافة الإضافة بنجاح!');
+        } catch (err) {
+          showToast(err.message || 'تعذر إضافة الإضافة.');
+        }
+      });
+    }
+
+    if ($('admin-toppings-list')) {
+      $('admin-toppings-list').addEventListener('click', async (e) => {
+        const addItemBtn = e.target.closest('.btn-add-top-item');
+        if (addItemBtn) {
+          const row = addItemBtn.closest('.admin-item-row');
+          const sel = row.querySelector('.admin-top-item-select');
+          const iid = sel.value;
+          if (!iid) return;
+          const chipsWrap = row.querySelector('.admin-top-items-chips');
+          if (chipsWrap.querySelector(`.admin-top-item-chip[data-item-id="${iid}"]`)) return;
+          const label = sel.options[sel.selectedIndex].text;
+          const span = document.createElement('span');
+          span.className = 'admin-top-item-chip';
+          span.dataset.itemId = iid;
+          span.style.cssText = 'display:inline-flex;align-items:center;gap:5px;background:#fff3cd;border:1px solid #fdb813;border-radius:12px;padding:2px 8px;font-size:0.82rem;';
+          span.innerHTML = `${label} <button type="button" class="btn-remove-top-item" style="border:none;background:none;color:#e1251b;cursor:pointer;font-weight:bold;padding:0 2px;">×</button>`;
+          chipsWrap.appendChild(span);
+          sel.value = '';
+          return;
+        }
+        const remItemBtn = e.target.closest('.btn-remove-top-item');
+        if (remItemBtn) {
+          const chip = remItemBtn.closest('.admin-top-item-chip');
+          if (chip) chip.remove();
+          return;
+        }
+        const saveBtn = e.target.closest('.btn-save-topping');
+        if (saveBtn) {
+          const row = saveBtn.closest('.admin-item-row');
+          const id = saveBtn.dataset.toppingId;
+          const nameAr = row.querySelector('.admin-top-name').value.trim();
+          const price = Number(row.querySelector('.admin-top-price').value);
+          const type = row.querySelector('.admin-top-type').value;
+          const categoryIds = Array.from(row.querySelectorAll('.admin-top-cat-chk:checked')).map((c) => c.value);
+          const itemIds = Array.from(row.querySelectorAll('.admin-top-item-chip')).map((el) => el.dataset.itemId);
+          try {
+            await apiFetch(`/api/admin/toppings/${id}`, {
+              method: 'PATCH',
+              headers: { 'x-admin-password': state.adminPassword },
+              body: JSON.stringify({ nameAr, price, type, categoryIds, itemIds }),
+            });
+            await loadMenuAndRender();
+            showToast('تم حفظ تعديل الإضافة.');
+          } catch (err) {
+            showToast(err.message || 'تعذر حفظ التعديل.');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('.btn-delete-topping');
+        if (delBtn) {
+          const id = delBtn.dataset.toppingId;
+          try {
+            await apiFetch(`/api/admin/toppings/${id}`, {
+              method: 'DELETE',
+              headers: { 'x-admin-password': state.adminPassword },
+            });
+            await loadMenuAndRender();
+            showToast('تم حذف الإضافة.');
+          } catch (err) {
+            showToast(err.message || 'تعذر حذف الإضافة.');
+          }
+        }
+      });
+    }
 
     // Site-wide menu discount admin form
     if ($('admin-tab-menu-discount')) {
